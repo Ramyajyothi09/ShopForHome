@@ -1,0 +1,32 @@
+<div class="home-container">
+  <div class="hero">
+    <h1>Welcome to ShopForHome!</h1>
+    <p>Your one-stop shop for home decor and more.</p>
+
+    <!-- Show login/register if user is NOT logged in -->
+    <div class="auth-links" *ngIf="!auth.isLoggedIn()">
+      <a routerLink="/login" class="btn login-btn">Login</a>
+      <a routerLink="/register" class="btn register-btn">Register</a>
+    </div>
+
+    <!-- Show message and logout if user IS logged in -->
+    <div class="logged-in" *ngIf="auth.isLoggedIn()">
+      <p>Welcome back, {{ userName }}! Browse our <a routerLink="/products">products</a>!</p>
+    </div>
+  </div>
+
+  <div class="featured-products">
+    <h2>Featured Products</h2>
+    <div class="loading" *ngIf="loading">Loading products...</div>
+    <div class="products-grid" *ngIf="!loading">
+      <div class="product-card" *ngFor="let product of products">
+        <img *ngIf="product.image" [src]="product.image" [alt]="product.title" class="product-image">
+        <h3>{{ product.title }}</h3>
+        <p>{{ product.description }}</p>
+        <p class="price">₹{{ product.price }}</p>
+        <p class="rating">Rating: {{ product.rating.rate }}/5</p>
+      </div>
+    </div>
+    <a routerLink="/products" class="btn view-all-btn">View All Products</a>
+  </div>
+</div>

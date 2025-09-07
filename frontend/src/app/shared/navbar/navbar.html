@@ -1,0 +1,24 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a routerLink="/" class="brand-link">ShopForHome</a>
+  </div>
+
+  <div class="navbar-links">
+    <a routerLink="/products" class="nav-link">Products</a>
+    <a routerLink="/cart" class="nav-link" *ngIf="isLoggedIn$ | async">Cart</a>
+    <a routerLink="/wishlist" class="nav-link" *ngIf="isLoggedIn$ | async">Wishlist</a>
+  </div>
+
+  <div class="navbar-auth">
+    <!-- Use async pipe with observable -->
+    <ng-container *ngIf="!(isLoggedIn$ | async)">
+      <a routerLink="/login" class="auth-link">Login</a>
+      <a routerLink="/register" class="auth-link">Register</a>
+    </ng-container>
+
+    <ng-container *ngIf="isLoggedIn$ | async">
+      <span class="user-name">Welcome, {{ userName }}</span>
+      <button (click)="logout()" class="logout-btn">Logout</button>
+    </ng-container>
+  </div>
+</nav>

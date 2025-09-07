@@ -1,0 +1,57 @@
+<div class="products-container">
+  <h1>Our Products</h1>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label>Category:</label>
+      <select [(ngModel)]="selectedCategoryId" (change)="applyFilters()">
+        <option [value]="null">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat.categoryId">{{ cat.name }}</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Min Price:</label>
+      <input type="number" [(ngModel)]="minPrice" (input)="applyFilters()" placeholder="0">
+    </div>
+
+    <div class="filter-group">
+      <label>Max Price:</label>
+      <input type="number" [(ngModel)]="maxPrice" (input)="applyFilters()" placeholder="1000">
+    </div>
+
+    <div class="filter-group">
+      <label>Min Rating:</label>
+      <input type="number" [(ngModel)]="minRating" (input)="applyFilters()" placeholder="0" min="0" max="5">
+    </div>
+
+    <button class="btn clear-btn" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading products...</div>
+
+  <div class="products-grid" *ngIf="!loading">
+    <div class="product-card" *ngFor="let product of filteredProducts">
+      <img *ngIf="product.image" [src]="product.image" [alt]="product.title" class="product-image">
+      <h3>{{ product.title }}</h3>
+      <p>{{ product.description }}</p>
+      <p class="price">₹{{ product.price }}</p>
+      <p class="rating">Rating: {{ product.rating.rate }}/5</p>
+      <p class="category">{{ product.category }}</p>
+      <div class="product-actions">
+        <div class="quantity-controls">
+          <button class="qty-btn" (click)="decreaseQuantity(product.id)" [disabled]="quantities[product.id] <= 1">-</button>
+          <span class="quantity">{{ quantities[product.id] }}</span>
+          <button class="qty-btn" (click)="increaseQuantity(product.id)" [disabled]="quantities[product.id] >= 10">+</button>
+        </div>
+        <button class="btn add-to-cart-btn" (click)="addToCart(product)">Add to Cart</button>
+        <button class="btn add-to-wishlist-btn" (click)="addToWishlist(product)">Add to Wishlist</button>
+        <button class="btn view-details-btn" routerLink="/products/{{product.id}}">View Details</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-products" *ngIf="!loading && filteredProducts.length === 0">
+    No products found matching your filters.
+  </div>
+</div>

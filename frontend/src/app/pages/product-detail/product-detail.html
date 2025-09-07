@@ -1,0 +1,29 @@
+<div class="product-detail-container" *ngIf="product">
+  <button class="back-btn" (click)="goBack()">← Back to Products</button>
+  <div class="product-detail-card">
+    <img [src]="product.image" [alt]="product.title" class="product-image" />
+    <div class="product-info">
+      <h2>{{ product.title }}</h2>
+      <p class="price">₹{{ product.price }}</p>
+      <p class="category">Category: {{ product.category }}</p>
+      <p class="rating">Rating: {{ product.rating.rate }}/5 ({{ product.rating.count }} reviews)</p>
+      <p class="description">{{ product.description }}</p>
+
+      <div class="product-actions">
+          <div class="quantity-controls">
+            <button class="qty-btn" (click)="decreaseQuantity()" [disabled]="quantity <= 1">-</button>
+            <span class="quantity">{{ quantity }}</span>
+            <button class="qty-btn" (click)="increaseQuantity()" [disabled]="quantity >= 10">+</button>
+          </div>
+        <button class="btn add-to-cart-btn" (click)="addToCart()">Add to Cart</button>
+        <button class="btn add-to-wishlist-btn" (click)="addToWishlist()">Add to Wishlist</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="!product && !loading" class="not-found">
+  Product not found.
+</div>
+<div *ngIf="loading" class="loading">
+  Loading product details...
+</div>
