@@ -1,0 +1,137 @@
+<div class="dashboard">
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+    <h1 class="page-title">Admin Dashboard</h1>
+    <button class="refresh-btn" (click)="loadDashboardData()" [disabled]="isLoading">
+      <i class="fas fa-sync-alt" [class.fa-spin]="isLoading"></i>
+      <span>{{ isLoading ? 'Loading...' : 'Refresh Data' }}</span>
+    </button>
+  </div>
+
+  <!-- Statistics Cards Grid -->
+  <div class="stats-grid">
+    <div class="stats-card">
+      <div class="stats-content">
+        <div class="stats-icon icon-primary">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stats-info">
+          <div class="stats-value">{{ stats.totalUsers }}</div>
+          <div class="stats-label">Total Users</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-content">
+        <div class="stats-icon icon-success">
+          <i class="fas fa-box"></i>
+        </div>
+        <div class="stats-info">
+          <div class="stats-value">{{ stats.totalProducts }}</div>
+          <div class="stats-label">Total Products</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-content">
+        <div class="stats-icon icon-warning">
+          <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="stats-info">
+          <div class="stats-value">${{ stats.totalSales | number:'1.2-2' }}</div>
+          <div class="stats-label">Total Sales</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-content">
+        <div class="stats-icon icon-danger">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stats-info">
+          <div class="stats-value">{{ stats.lowStockItems }}</div>
+          <div class="stats-label">Low Stock Items</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Tables Section -->
+  <div class="data-section">
+    <!-- Recent Sales Table -->
+    <div class="data-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-shopping-cart"></i>
+          Recent Sales
+        </h3>
+      </div>
+      <div class="card-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>User</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let sale of recentSales">
+              <td>{{ sale.orderId }}</td>
+              <td>{{ sale.userName }}</td>
+              <td>${{ sale.totalAmount | number:'1.2-2' }}</td>
+              <td>{{ sale.orderDate | date:'short' }}</td>
+            </tr>
+            <tr *ngIf="recentSales.length === 0" class="empty-state">
+              <td colspan="4">No recent sales data available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Low Stock Alert Table -->
+    <div class="data-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-exclamation-triangle"></i>
+          Low Stock Alert
+        </h3>
+      </div>
+      <div class="card-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Current Stock</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of lowStockProducts">
+              <td>{{ product.name }}</td>
+              <td>{{ product.stock }}</td>
+              <td>
+                <span class="status-badge"
+                      [class]="product.stock === 0 ? 'status-out-of-stock' :
+                               (product.stock > 0 && product.stock < 5) ? 'status-critical' :
+                               (product.stock >= 5 && product.stock < 10) ? 'status-low' : ''">
+                  {{ product.stock === 0 ? 'Out of Stock' :
+                     (product.stock > 0 && product.stock < 5) ? 'Critical' :
+                     (product.stock >= 5 && product.stock < 10) ? 'Low' : 'Normal' }}
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="lowStockProducts.length === 0" class="empty-state">
+              <td colspan="3">All products are well stocked</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

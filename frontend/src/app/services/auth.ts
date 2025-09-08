@@ -58,4 +58,25 @@ export class AuthService {
   isLoggedIn$(): Observable<boolean> {
     return this.loggedInSubject.asObservable();
   }
+
+  getCurrentUserRole(): string {
+    return localStorage.getItem('role') || 'User';
+  }
+
+  getCurrentUserName(): string {
+    return localStorage.getItem('userName') || '';
+  }
+
+  getCurrentUserId(): string {
+    return localStorage.getItem('userId') || '';
+  }
+
+  isAdmin(): boolean {
+    const role = this.getCurrentUserRole();
+    return role === 'Admin' || role === 'SuperAdmin';
+  }
+
+  isSuperAdmin(): boolean {
+    return this.getCurrentUserRole() === 'SuperAdmin';
+  }
 }

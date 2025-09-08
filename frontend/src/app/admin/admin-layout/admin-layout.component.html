@@ -1,0 +1,67 @@
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <nav class="sidebar" [class.collapsed]="isSidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo-section">
+        <i class="fas fa-shopping-cart logo-icon"></i>
+        <span class="logo-text" *ngIf="!isSidebarCollapsed">ShopForHome</span>
+      </div>
+      <button class="toggle-btn" (click)="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-menu">
+      <ul class="nav flex-column">
+        <li class="nav-item" *ngFor="let item of menuItems">
+          <a class="nav-link menu-item" [routerLink]="item.path" routerLinkActive="active">
+            <i [class]="item.icon" class="menu-icon"></i>
+            <span class="menu-text" *ngIf="!isSidebarCollapsed">{{ item.label }}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="!isSidebarCollapsed">
+        <div class="user-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="user-details">
+          <span class="user-name">{{ currentUserName }}</span>
+          <span class="user-role">{{ currentUserRole }}</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <div class="main-wrapper" [class.sidebar-collapsed]="isSidebarCollapsed">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="navbar-content">
+        <div class="navbar-left">
+          <h1 class="page-title">Admin Dashboard</h1>
+        </div>
+        <div class="navbar-right">
+          <div class="navbar-actions">
+            <button class="btn btn-outline-primary me-2">
+              <i class="fas fa-bell"></i>
+            </button>
+            <button class="btn btn-outline-danger" (click)="logout()">
+              <i class="fas fa-sign-out-alt me-2"></i>
+              <span class="d-none d-md-inline">Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

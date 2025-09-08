@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, Router } from '@angular/router';
 import { NavbarComponent } from './shared/navbar/navbar';  // <-- import your standalone navbar
 
 @Component({
@@ -11,4 +11,10 @@ import { NavbarComponent } from './shared/navbar/navbar';  // <-- import your st
 })
 export class App {
   protected readonly title = signal('frontend');
+
+  constructor(private router: Router) {}
+
+  isAdminRoute(): boolean {
+    return this.router.url.startsWith('/admin');
+  }
 }

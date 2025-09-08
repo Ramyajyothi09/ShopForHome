@@ -1,0 +1,340 @@
+<div class="sales-reports">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">
+          <i class="fas fa-chart-line title-icon"></i>
+          Sales Reports
+        </h1>
+        <p class="page-subtitle">Analyze sales performance and generate detailed reports</p>
+      </div>
+      <div class="header-right">
+        <button class="btn-refresh" (click)="loadSalesData()">
+          <i class="fas fa-sync-alt icon"></i>
+          <span class="text">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Overview -->
+  <div class="stats-overview" *ngIf="totalSales">
+    <div class="stat-card">
+      <div class="stat-icon total-sales">
+        <i class="fas fa-dollar-sign"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ formatCurrency(totalSales.totalSales || 0) }}</div>
+        <div class="stat-label">Total Sales</div>
+        <div class="stat-trend" *ngIf="totalSales.growth">
+          <i class="fas fa-arrow-up trend-icon"></i>
+          <span class="trend-value">{{ totalSales.growth }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon total-orders">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ totalSales.totalOrders || 0 }}</div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-trend" *ngIf="totalSales.orderGrowth">
+          <i class="fas fa-arrow-up trend-icon"></i>
+          <span class="trend-value">{{ totalSales.orderGrowth }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon avg-order">
+        <i class="fas fa-calculator"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ formatCurrency(getAverageOrderValue()) }}</div>
+        <div class="stat-label">Avg Order Value</div>
+        <div class="stat-trend" *ngIf="totalSales.avgGrowth">
+          <i class="fas fa-arrow-up trend-icon"></i>
+          <span class="trend-value">{{ totalSales.avgGrowth }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon conversion">
+        <i class="fas fa-percentage"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getConversionRate() }}%</div>
+        <div class="stat-label">Conversion Rate</div>
+        <div class="stat-trend" *ngIf="totalSales.conversionGrowth">
+          <i class="fas fa-arrow-up trend-icon"></i>
+          <span class="trend-value">{{ totalSales.conversionGrowth }}%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Generator Section -->
+  <div class="report-generator-section">
+    <div class="report-generator-card">
+      <div class="generator-header">
+        <h3 class="generator-title">
+          <i class="fas fa-magic-wand icon"></i>
+          Custom Report Generator
+        </h3>
+        <p class="generator-subtitle">Generate detailed sales reports for specific time periods</p>
+      </div>
+
+      <div class="generator-form">
+        <div class="form-grid">
+          <div class="form-item">
+            <div class="input-wrapper">
+              <i class="fas fa-calendar-alt input-icon"></i>
+              <input
+                type="date"
+                class="date-input"
+                [(ngModel)]="startDate"
+                placeholder="Start Date">
+              <label class="input-label">Start Date</label>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <div class="input-wrapper">
+              <i class="fas fa-calendar-alt input-icon"></i>
+              <input
+                type="date"
+                class="date-input"
+                [(ngModel)]="endDate"
+                placeholder="End Date">
+              <label class="input-label">End Date</label>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <button
+              class="btn-generate"
+              (click)="generateReport()"
+              [disabled]="!startDate || !endDate || loading">
+              <i class="fas fa-chart-line icon"></i>
+              <span class="text">Generate Report</span>
+              <div class="loading-spinner" *ngIf="loading"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Report Results -->
+  <div class="report-results-section" *ngIf="salesReport">
+    <div class="report-results-card">
+      <div class="results-header">
+        <div class="results-title">
+          <i class="fas fa-chart-bar icon"></i>
+          <h3>Custom Report Results</h3>
+        </div>
+        <button class="btn-export" (click)="exportReport()">
+          <i class="fas fa-download icon"></i>
+          <span class="text">Export</span>
+        </button>
+      </div>
+
+      <div class="results-metrics">
+        <div class="metric-grid">
+          <div class="metric-item">
+            <div class="metric-icon revenue">
+              <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-value">{{ formatCurrency(salesReport.totalRevenue || 0) }}</div>
+              <div class="metric-label">Total Revenue</div>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-icon orders">
+              <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-value">{{ salesReport.totalOrders || 0 }}</div>
+              <div class="metric-label">Total Orders</div>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-icon average">
+              <i class="fas fa-calculator"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-value">{{ formatCurrency(salesReport.averageOrderValue || 0) }}</div>
+              <div class="metric-label">Avg Order Value</div>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-icon period">
+              <i class="fas fa-calendar"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-value">{{ formatDate(startDate) }} - {{ formatDate(endDate) }}</div>
+              <div class="metric-label">Report Period</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Sales Section -->
+  <div class="recent-sales-section">
+    <div class="recent-sales-card">
+      <div class="section-header">
+        <h3 class="section-title">
+          <i class="fas fa-clock icon"></i>
+          Recent Sales
+        </h3>
+        <p class="section-subtitle">Latest orders and transactions</p>
+      </div>
+
+      <div class="sales-table-container">
+        <table class="sales-table">
+          <thead class="table-header">
+            <tr>
+              <th class="order-id">Order ID</th>
+              <th class="customer">Customer</th>
+              <th class="amount">Amount</th>
+              <th class="date">Date</th>
+              <th class="status">Status</th>
+            </tr>
+          </thead>
+          <tbody class="table-body">
+            <tr *ngFor="let sale of recentSales" class="sale-row">
+              <td class="order-id">
+                <div class="order-number">#{{ sale.orderId }}</div>
+              </td>
+              <td class="customer">
+                <div class="customer-info">
+                  <div class="customer-name">{{ sale.userName }}</div>
+                  <div class="customer-email">{{ sale.userEmail }}</div>
+                </div>
+              </td>
+              <td class="amount">
+                <div class="amount-value">{{ formatCurrency(sale.totalAmount) }}</div>
+              </td>
+              <td class="date">
+                <div class="date-info">
+                  <div class="date-value">{{ formatDate(sale.orderDate) }}</div>
+                  <div class="time-value">{{ formatTime(sale.orderDate) }}</div>
+                </div>
+              </td>
+              <td class="status">
+                <span class="status-badge" [class]="getStatusClass(sale.status)">
+                  {{ sale.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div *ngIf="recentSales.length === 0" class="empty-state">
+          <div class="empty-icon">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <h3 class="empty-title">No Recent Sales</h3>
+          <p class="empty-description">No sales data available for the selected period.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Sales Trend Section -->
+  <div class="daily-trend-section">
+    <div class="daily-trend-card">
+      <div class="section-header">
+        <div class="header-left">
+          <h3 class="section-title">
+            <i class="fas fa-chart-area icon"></i>
+            Daily Sales Trend
+          </h3>
+          <p class="section-subtitle">Sales performance over time</p>
+        </div>
+        <div class="header-right">
+          <div class="period-selector">
+            <i class="fas fa-calendar period-icon"></i>
+            <select class="period-select" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()">
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="trend-table-container">
+        <table class="trend-table">
+          <thead class="table-header">
+            <tr>
+              <th class="date">Date</th>
+              <th class="sales-amount">Sales Amount</th>
+              <th class="orders">Orders</th>
+              <th class="avg-order">Avg Order Value</th>
+              <th class="trend">Trend</th>
+            </tr>
+          </thead>
+          <tbody class="table-body">
+            <tr *ngFor="let day of dailySales; let i = index" class="trend-row">
+              <td class="date">
+                <div class="date-display">
+                  <div class="date-value">{{ formatDate(day.date) }}</div>
+                  <div class="day-name">{{ getDayName(day.date) }}</div>
+                </div>
+              </td>
+              <td class="sales-amount">
+                <div class="amount-display">
+                  <div class="amount-value">{{ formatCurrency(day.totalSales) }}</div>
+                  <div class="amount-change" *ngIf="i > 0 && dailySales[i-1]">
+                    <i class="fas" [class]="getChangeIcon(day.totalSales, dailySales[i-1].totalSales)"></i>
+                    <span class="change-value">{{ getChangePercent(day.totalSales, dailySales[i-1].totalSales) }}%</span>
+                  </div>
+                </div>
+              </td>
+              <td class="orders">
+                <div class="orders-display">
+                  <div class="orders-value">{{ day.orderCount }}</div>
+                  <div class="orders-label">orders</div>
+                </div>
+              </td>
+              <td class="avg-order">
+                <div class="avg-display">
+                  <div class="avg-value">{{ formatCurrency(day.averageOrderValue) }}</div>
+                </div>
+              </td>
+              <td class="trend">
+                <div class="trend-bar">
+                  <div
+                    class="trend-fill"
+                    [style.width.%]="getTrendWidth(day.totalSales)">
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div *ngIf="dailySales.length === 0" class="empty-state">
+          <div class="empty-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3 class="empty-title">No Data Available</h3>
+          <p class="empty-description">No sales data available for the selected period.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

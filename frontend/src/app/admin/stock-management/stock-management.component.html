@@ -1,0 +1,325 @@
+<div class="stock-management">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">
+          <i class="fas fa-boxes title-icon"></i>
+          Stock Management
+        </h1>
+        <p class="page-subtitle">Monitor and manage product inventory levels</p>
+      </div>
+      <div class="header-right">
+        <button class="btn-refresh" (click)="loadStockData()">
+          <i class="fas fa-sync-alt icon"></i>
+          <span class="text">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-overview">
+    <div class="stat-card">
+      <div class="stat-icon total-products">
+        <i class="fas fa-boxes"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ filteredProducts.length }}</div>
+        <div class="stat-label">Total Products</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon good-stock">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getStockCount('good') }}</div>
+        <div class="stat-label">Good Stock (10+)</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon low-stock">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getStockCount('low') }}</div>
+        <div class="stat-label">Low Stock (1-4)</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon out-stock">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getStockCount('out') }}</div>
+        <div class="stat-label">Out of Stock</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Low Stock Alert -->
+  <div class="alert-section" *ngIf="lowStockProducts.length > 0">
+    <div class="alert-card warning">
+      <div class="alert-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="alert-content">
+        <h4 class="alert-title">Low Stock Alert</h4>
+        <p class="alert-message">{{ lowStockProducts.length }} products are running low on stock</p>
+        <div class="alert-badges">
+          <span *ngFor="let product of lowStockProducts" class="alert-badge">
+            {{ product.name }} ({{ product.stock }})
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="filters-card">
+      <div class="filters-grid">
+        <div class="filter-item">
+          <div class="filter-input-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input
+              type="text"
+              class="filter-input"
+              placeholder="Search by product name..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange()">
+          </div>
+        </div>
+
+        <div class="filter-item">
+          <div class="filter-select-wrapper">
+            <i class="fas fa-filter filter-icon"></i>
+            <select
+              class="filter-select"
+              [(ngModel)]="selectedFilter"
+              (change)="onFilterChange()">
+              <option value="all">All Products</option>
+              <option value="good">Good Stock (10+)</option>
+              <option value="medium">Medium Stock (5-9)</option>
+              <option value="low">Low Stock (1-4)</option>
+              <option value="out">Out of Stock (0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-item">
+          <div class="results-info">
+            <span class="results-count">{{ filteredProducts.length }}</span>
+            <span class="results-text">products found</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Table -->
+  <div class="table-container">
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table class="stock-table">
+          <thead class="table-header">
+            <tr>
+              <th class="product-info">Product Information</th>
+              <th class="stock-level">Stock Level</th>
+              <th class="stock-status">Status</th>
+              <th class="stock-progress">Stock Progress</th>
+              <th class="stock-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="table-body">
+            <tr *ngFor="let product of filteredProducts" class="product-row">
+              <td class="product-info">
+                <div class="product-profile">
+                  <div class="product-image">
+                    <img
+                      [src]="getProductImageUrl(product)"
+                      alt="Product"
+                      onerror="this.src='/assets/images/no-image.svg'">
+                  </div>
+                  <div class="product-details">
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-description">{{ product.description | slice:0:60 }}...</div>
+                  </div>
+                </div>
+              </td>
+              <td class="stock-level">
+                <div class="stock-display">
+                  <span class="stock-number">{{ product.stock }}</span>
+                  <span class="stock-unit">units</span>
+                </div>
+              </td>
+              <td class="stock-status">
+                <span class="status-badge" [class]="getStockStatus(product.stock).class">
+                  {{ getStockStatus(product.stock).text }}
+                </span>
+              </td>
+              <td class="stock-progress">
+                <div class="progress-container">
+                  <div class="progress-bar">
+                    <div
+                      class="progress-fill"
+                      [class]="getStockProgressClass(product.stock)"
+                      [style.width.%]="getStockProgress(product.stock)">
+                    </div>
+                  </div>
+                  <span class="progress-text">{{ getStockProgress(product.stock) }}%</span>
+                </div>
+              </td>
+              <td class="stock-actions">
+                <div class="action-buttons">
+                  <button
+                    class="action-btn update-btn"
+                    (click)="openUpdateModal(product)"
+                    title="Update Stock">
+                    <i class="fas fa-edit"></i>
+                    <span class="btn-text">Update</span>
+                  </button>
+                  <button
+                    class="action-btn add-btn"
+                    (click)="openAddStockModal(product)"
+                    title="Add Stock">
+                    <i class="fas fa-plus"></i>
+                    <span class="btn-text">Add</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredProducts.length === 0" class="empty-state">
+          <div class="empty-icon">
+            <i class="fas fa-boxes"></i>
+          </div>
+          <h3 class="empty-title">No Products Found</h3>
+          <p class="empty-description">Try adjusting your search criteria or add some products to your inventory.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Update Stock Modal -->
+<div class="modal fade" [class.show]="showUpdateModal" [style.display]="showUpdateModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Update Stock</h5>
+        <button type="button" class="btn-close" (click)="closeUpdateModal()"></button>
+      </div>
+      <form [formGroup]="updateStockForm" (ngSubmit)="updateStock()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="productName" class="form-label">Product</label>
+            <input
+              type="text"
+              class="form-control"
+              id="productName"
+              [value]="selectedProduct?.name"
+              readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="currentStock" class="form-label">Current Stock</label>
+            <input
+              type="text"
+              class="form-control"
+              id="currentStock"
+              [value]="selectedProduct?.stock"
+              readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="newStock" class="form-label">New Stock Level</label>
+            <input
+              type="number"
+              class="form-control"
+              id="newStock"
+              formControlName="stock"
+              [class.is-invalid]="updateStockForm.get('stock')?.invalid && updateStockForm.get('stock')?.touched">
+            <div class="invalid-feedback" *ngIf="updateStockForm.get('stock')?.invalid && updateStockForm.get('stock')?.touched">
+              Please enter a valid stock quantity (0 or greater).
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeUpdateModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="updateStockForm.invalid">
+            Update Stock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Stock Modal -->
+<div class="modal fade" [class.show]="showAddStockModal" [style.display]="showAddStockModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add Stock</h5>
+        <button type="button" class="btn-close" (click)="closeAddStockModal()"></button>
+      </div>
+      <form [formGroup]="addStockForm" (ngSubmit)="addStock()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="addProductName" class="form-label">Product</label>
+            <input
+              type="text"
+              class="form-control"
+              id="addProductName"
+              [value]="selectedProduct?.name"
+              readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="currentStockAdd" class="form-label">Current Stock</label>
+            <input
+              type="text"
+              class="form-control"
+              id="currentStockAdd"
+              [value]="selectedProduct?.stock"
+              readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity to Add</label>
+            <input
+              type="number"
+              class="form-control"
+              id="quantity"
+              formControlName="quantity"
+              [class.is-invalid]="addStockForm.get('quantity')?.invalid && addStockForm.get('quantity')?.touched">
+            <div class="invalid-feedback" *ngIf="addStockForm.get('quantity')?.invalid && addStockForm.get('quantity')?.touched">
+              Please enter a quantity greater than 0.
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <strong>New stock level will be:</strong> {{ (selectedProduct?.stock || 0) + (addStockForm.get('quantity')?.value || 0) }}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeAddStockModal()">Cancel</button>
+          <button type="submit" class="btn btn-success" [disabled]="addStockForm.invalid">
+            Add Stock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade show" *ngIf="showUpdateModal || showAddStockModal"></div>

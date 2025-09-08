@@ -1,0 +1,388 @@
+<div class="product-management">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">
+          <i class="fas fa-boxes title-icon"></i>
+          Product Management
+        </h1>
+        <p class="page-subtitle">Manage your product catalog and inventory</p>
+      </div>
+      <div class="header-right">
+        <button class="btn-seed-products" (click)="seedProducts()">
+          <i class="fas fa-seedling icon"></i>
+          <span class="text">Seed Products</span>
+        </button>
+        <button class="btn-add-product" (click)="openCreateModal()">
+          <i class="fas fa-plus icon"></i>
+          <span class="text">Add Product</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Upload Section -->
+  <div class="bulk-upload-section">
+    <div class="upload-card">
+      <div class="upload-header">
+        <div class="upload-icon">
+          <i class="fas fa-cloud-upload-alt"></i>
+        </div>
+        <div class="upload-info">
+          <h3 class="upload-title">Bulk Upload Products</h3>
+          <p class="upload-description">Upload multiple products at once using a CSV file</p>
+        </div>
+      </div>
+      <div class="upload-controls">
+        <div class="file-input-wrapper">
+          <input
+            type="file"
+            class="file-input"
+            accept=".csv"
+            (change)="onFileSelected($event)"
+            id="csvFile">
+          <label for="csvFile" class="file-label">
+            <i class="fas fa-file-csv"></i>
+            <span class="file-text">{{ selectedFile ? selectedFile.name : 'Choose CSV file...' }}</span>
+          </label>
+        </div>
+        <button
+          class="btn-upload"
+          [disabled]="!selectedFile"
+          (click)="bulkUpload()">
+          <i class="fas fa-upload icon"></i>
+          <span class="text">Upload CSV</span>
+        </button>
+      </div>
+      <div class="upload-help">
+        <small class="help-text">
+          <i class="fas fa-info-circle"></i>
+          CSV format: name, description, price, stock, categoryId, imageUrl
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Overview -->
+  <div class="stats-overview">
+    <div class="stat-card">
+      <div class="stat-icon total-products">
+        <i class="fas fa-boxes"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ products.length }}</div>
+        <div class="stat-label">Total Products</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon in-stock">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getStockCount('in-stock') }}</div>
+        <div class="stat-label">In Stock</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon low-stock">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getStockCount('low-stock') }}</div>
+        <div class="stat-label">Low Stock</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon out-of-stock">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-content">
+        <div class="stat-value">{{ getStockCount('out-of-stock') }}</div>
+        <div class="stat-label">Out of Stock</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="filters-card">
+      <div class="filters-grid">
+        <div class="filter-item">
+          <div class="filter-input-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input
+              type="text"
+              class="filter-input"
+              placeholder="Search by name or description..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange()">
+          </div>
+        </div>
+
+        <div class="filter-item">
+          <div class="filter-select-wrapper">
+            <i class="fas fa-filter filter-icon"></i>
+            <select
+              class="filter-select"
+              [(ngModel)]="selectedCategory"
+              (change)="onCategoryFilterChange()">
+              <option value="">All Categories</option>
+              <option *ngFor="let category of categories" [value]="category.id">
+                {{ category.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-item">
+          <div class="filter-select-wrapper">
+            <i class="fas fa-sort filter-icon"></i>
+            <select
+              class="filter-select"
+              [(ngModel)]="selectedStockStatus"
+              (change)="onStockStatusFilterChange()">
+              <option value="">All Stock Status</option>
+              <option value="in-stock">In Stock</option>
+              <option value="low-stock">Low Stock</option>
+              <option value="out-of-stock">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-item">
+          <div class="results-info">
+            <span class="results-count">{{ filteredProducts.length }}</span>
+            <span class="results-text">products found</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="table-container">
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table class="products-table">
+          <thead class="table-header">
+            <tr>
+              <th class="product-image">Image</th>
+              <th class="product-info">Product Information</th>
+              <th class="product-price">Price</th>
+              <th class="product-stock">Stock</th>
+              <th class="product-status">Status</th>
+              <th class="product-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="table-body">
+            <tr *ngFor="let product of filteredProducts" class="product-row">
+              <td class="product-image">
+                <div class="product-image-wrapper">
+                  <img
+                    [src]="getProductImageUrl(product)"
+                    [alt]="product.name"
+                    class="product-thumbnail"
+                    onerror="this.src='/assets/images/no-image.svg'">
+                </div>
+              </td>
+              <td class="product-info">
+                <div class="product-details">
+                  <div class="product-name">{{ product.name }}</div>
+                  <div class="product-description">{{ product.description | slice:0:80 }}...</div>
+                  <div class="product-category">
+                    <span class="category-badge">Category {{ product.category }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="product-price">
+                <div class="price-display">
+                  <span class="price-amount">${{ product.price | number:'1.2-2' }}</span>
+                </div>
+              </td>
+              <td class="product-stock">
+                <div class="stock-display">
+                  <div class="stock-info">
+                    <span class="stock-quantity">{{ product.stock }}</span>
+                    <span class="stock-unit">units</span>
+                  </div>
+                  <div class="stock-status">
+                    <span class="stock-indicator" [class]="getStockStatus(product.stock).indicatorClass">
+                      <i [class]="getStockStatus(product.stock).indicatorIcon"></i>
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td class="product-status">
+                <span class="status-badge" [class]="getStockStatus(product.stock).class">
+                  {{ getStockStatus(product.stock).text }}
+                </span>
+              </td>
+              <td class="product-actions">
+                <div class="action-buttons">
+                  <button
+                    class="action-btn edit-btn"
+                    (click)="openEditModal(product)"
+                    title="Edit Product">
+                    <i class="fas fa-edit"></i>
+                    <span class="btn-text">Edit</span>
+                  </button>
+                  <button
+                    class="action-btn delete-btn"
+                    (click)="openDeleteModal(product)"
+                    title="Delete Product">
+                    <i class="fas fa-trash"></i>
+                    <span class="btn-text">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredProducts.length === 0" class="empty-state">
+          <div class="empty-icon">
+            <i class="fas fa-box-open"></i>
+          </div>
+          <h3 class="empty-title">No Products Found</h3>
+          <p class="empty-description">Try adjusting your search criteria or add a new product.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal fade" [class.show]="showProductModal" [style.display]="showProductModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isEditing ? 'Edit Product' : 'Add New Product' }}</h5>
+        <button type="button" class="btn-close" (click)="closeProductModal()"></button>
+      </div>
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="name"
+                  formControlName="name"
+                  [class.is-invalid]="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+                <div class="invalid-feedback" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+                  Name is required and must be at least 2 characters.
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="price" class="form-label">Price</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="price"
+                  step="0.01"
+                  formControlName="price"
+                  [class.is-invalid]="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+                <div class="invalid-feedback" *ngIf="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+                  Price is required and must be greater than 0.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea
+              class="form-control"
+              id="description"
+              rows="3"
+              formControlName="description"
+              [class.is-invalid]="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+            </textarea>
+            <div class="invalid-feedback" *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+              Description is required and must be at least 10 characters.
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="stock" class="form-label">Stock</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="stock"
+                  formControlName="stock"
+                  [class.is-invalid]="productForm.get('stock')?.invalid && productForm.get('stock')?.touched">
+                <div class="invalid-feedback" *ngIf="productForm.get('stock')?.invalid && productForm.get('stock')?.touched">
+                  Stock is required and cannot be negative.
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="categoryId" class="form-label">Category ID</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="categoryId"
+                  formControlName="categoryId"
+                  [class.is-invalid]="productForm.get('categoryId')?.invalid && productForm.get('categoryId')?.touched">
+                <div class="invalid-feedback" *ngIf="productForm.get('categoryId')?.invalid && productForm.get('categoryId')?.touched">
+                  Category ID is required.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="imageUrl" class="form-label">Image URL</label>
+            <input
+              type="url"
+              class="form-control"
+              id="imageUrl"
+              formControlName="imageUrl"
+              placeholder="https://example.com/image.jpg">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeProductModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
+            {{ isEditing ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Delete</h5>
+        <button type="button" class="btn-close" (click)="closeDeleteModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete product <strong>{{ productToDelete?.name }}</strong>?</p>
+        <p class="text-danger">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" (click)="deleteProduct()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade show" *ngIf="showProductModal || showDeleteModal"></div>

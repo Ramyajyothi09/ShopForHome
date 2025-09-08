@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ShopForHome.Api.Data;
 using ShopForHome.Api.Models.User;
+using ShopForHome.Api.Models.Admin;
 using System.Security.Claims;
 
 namespace ShopForHome.Api.Controllers.Api
@@ -137,6 +138,64 @@ namespace ShopForHome.Api.Controllers.Api
             _context.SaveChanges();
 
             return Ok(new { message = "Item removed from cart" ,item=item });
+        }
+
+        // POST: api/cart/checkout
+        [HttpPost("checkout")]
+        public IActionResult Checkout()
+        {
+            var userId = GetUserId();
+            var cart = _context.Carts.Include(c => c.CartItems)
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefault(c => c.UserId == userId);
+
+            if (cart == null || !cart.CartItems.Any())
+                return BadRequest(new { message = "Cart is empty" });
+
+            // Check stock availability
+            foreach (var item in cart.CartItems)
+            {
+                if (item.Product.Stock < item.Quantity)
+                    return BadRequest(new { message = $"Insufficient stock for {item.Product.Name}" });
+            }
+
+            // Calculate total
+            decimal totalAmount = cart.CartItems.Sum(ci => ci.Quantity * ci.Product.Price);
+
+            // Create order
+            var order = new Order
+            {
+                UserId = userId,
+                TotalAmount = totalAmount,
+                Status = "Completed",
+                OrderItems = new List<OrderItem>()
+            };
+
+            _context.Orders.Add(order);
+            _context.SaveChanges(); // Save to get OrderId
+
+            // Create order items and update stock
+            foreach (var cartItem in cart.CartItems)
+            {
+                var orderItem = new OrderItem
+                {
+                    OrderId = order.OrderId,
+                    ProductId = cartItem.ProductId,
+                    Quantity = cartItem.Quantity,
+                    Price = cartItem.Product.Price
+                };
+                _context.OrderItems.Add(orderItem);
+
+                // Update stock
+                cartItem.Product.Stock -= cartItem.Quantity;
+            }
+
+            // Clear cart
+            _context.CartItems.RemoveRange(cart.CartItems);
+
+            _context.SaveChanges();
+
+            return Ok(new { message = "Order placed successfully", orderId = order.OrderId, totalAmount });
         }
     }
 
